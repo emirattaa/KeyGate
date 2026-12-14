@@ -11,7 +11,7 @@ export default async function handler(req, res) {
       .eq('slug', req.query.slug)
       .single();
 
-    if (!project) return res.status(404).json({ error: 'Proje bulunamadı.' });
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
 
     const { data: tiers } = await supabase
       .from('tiers')
@@ -23,11 +23,11 @@ export default async function handler(req, res) {
   }
 
   const user = await getAuthUser(req);
-  if (!user) return res.status(401).json({ error: 'Giriş yapmalısın.' });
+  if (!user) return res.status(401).json({ error: 'Authentication required.' });
 
   const projectId = req.method === 'GET' ? req.query.project_id : req.body?.project_id;
   const access = await getProjectAccess(user.id, projectId);
-  if (!access) return res.status(403).json({ error: 'Yetkisiz.' });
+  if (!access) return res.status(403).json({ error: 'Unauthorized.' });
 
   if (req.method === 'GET') {
     const { data } = await supabase
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     const { id, name, duration_hours, required_ads, ad_wait_seconds, ad_url } = req.body || {};
     if (!name || !duration_hours || !required_ads || !ad_url) {
-      return res.status(400).json({ error: 'Tüm alanları doldur.' });
+      return res.status(400).json({ error: 'All fields are required.' });
     }
 
     const payload = {
@@ -71,5 +71,5 @@ export default async function handler(req, res) {
     return res.status(200).json({ deleted: true });
   }
 
-  return res.status(405).json({ error: 'Yöntem desteklenmiyor.' });
+  return res.status(405).json({ error: 'Method not allowed.' });
 }
