@@ -1,4 +1,4 @@
--- KeyGate Database Schema (Compatible with existing setup)
+-- KeyGate v4 Database Schema (Upgrade-Safe: preserves existing data)
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -66,4 +66,31 @@ CREATE TABLE IF NOT EXISTS keys (
   expires_at TIMESTAMPTZ NOT NULL,
   last_seen_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- HWID Ban Registry
+CREATE TABLE IF NOT EXISTS banned_hwids (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  hwid TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT 'Banned by administrator',
+  banned_by TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(project_id, hwid)
+);
+
+-- HWID -> Multi-Account Telemetry Registry
+CREATE TABLE IF NOT EXISTS hwid_accounts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  hwid TEXT NOT NULL,
+  account_name TEXT NOT NULL,
+  account_id TEXT NOT NULL DEFAULT '',
+  platform TEXT NOT NULL DEFAULT 'Roblox',
+  executor TEXT,
+  last_key TEXT,
+  seen_count INTEGER NOT NULL DEFAULT 1,
+  first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(project_id, hwid, account_name, account_id)
 );
