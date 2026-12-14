@@ -10,10 +10,9 @@ export default async function handler(req, res) {
   const hwid = (src.hwid || '').trim();
 
   if (!projectRef || !key) {
-    return res.status(400).json({ valid: false, reason: 'project ve key parametreleri zorunlu.' });
+    return res.status(400).json({ valid: false, reason: 'Missing project or key parameter.' });
   }
 
-  // Proje slug veya api_key ile bulunabilir
   const { data: project } = await supabase
     .from('projects')
     .select('id, name')
@@ -21,7 +20,7 @@ export default async function handler(req, res) {
     .single();
 
   if (!project) {
-    return res.status(404).json({ valid: false, reason: 'Proje bulunamadı.' });
+    return res.status(404).json({ valid: false, reason: 'Project not found.' });
   }
 
   const { data: record } = await supabase
@@ -31,13 +30,13 @@ export default async function handler(req, res) {
     .eq('project_id', project.id)
     .single();
 
-  if (!record) return res.status(404).json({ valid: false, reason: 'Geçersiz anahtar.' });
-  if (record.revoked) return res.status(403).json({ valid: false, reason: 'Anahtar iptal edildi (Çıkarıldın).' });
+  if (!record) return res.status(404).json({ valid: false, reason: 'Invalid license key.' });
+  if (record.revoked) return res.status(403).json({ valid: false, reason: 'Key revoked by administrator.' });
 
   const now = Date.now();
   const exp = new Date(record.expires_at).getTime();
   if (now >= exp) {
-    return res.status(403).json({ valid: false, reason: 'Anahtar süresi doldu.' });
+    return res.status(403).json({ valid: false, reason: 'License key has expired.' });
   }
 
   const updates = { last_seen_at: new Date().toISOString() };
@@ -46,7 +45,7 @@ export default async function handler(req, res) {
     if (!record.hwid) {
       updates.hwid = hwid;
     } else if (record.hwid !== hwid) {
-      return res.status(403).json({ valid: false, reason: 'HWID uyuşmuyor. Anahtar başka cihaza kilitli.' });
+      return res.status(403).json({ valid: false, reason: 'HWID mismatch. Key is locked to another device.' });
     }
   }
 
