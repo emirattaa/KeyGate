@@ -1,106 +1,223 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeyGate — Anahtar Al</title>
+  <title>KeyGate — Claim Access Key</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b100d;
-      --surface: #121a15;
-      --border: #233329;
-      --text: #edf3ef;
-      --muted: #8aa092;
+      --bg: #090d0b;
+      --surface: #101613;
+      --surface-elevated: #151d19;
+      --border: #1e2a23;
+      --border-strong: #2b3c32;
+      --text: #f1f5f2;
+      --text-secondary: #98a89e;
+      --text-muted: #64756b;
       --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --accent-ink: #042410;
+      --accent-soft: rgba(34, 197, 94, 0.12);
       --danger: #ef4444;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      padding: 28px 16px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 16px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { width: 100%; max-width: 460px; }
-    header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-    h1 { font-size: 24px; font-weight: 700; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .tier {
+
+    .shell { width: 100%; max-width: 480px; }
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .sub { color: var(--text-secondary); font-size: 14px; margin-top: 6px; }
+
+    .tiers-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+    .tier-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 12px;
+      padding: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .tier:hover { border-color: var(--accent); }
-    .badge { background: #143320; color: var(--accent); padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: none; }
+    .tier-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-elevated);
+    }
+    .tier-name { font-size: 15px; font-weight: 600; }
+    .tier-dur { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .tier-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-top: 24px;
+      display: none;
+    }
     .panel.active { display: block; }
-    .bar { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; margin: 14px 0 20px; }
-    .fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .step-segments {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .seg {
+      flex: 1;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--border);
+      transition: background 0.25s;
+    }
+    .seg.done { background: var(--accent); }
+
+    .instruction-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
     button {
       width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #052e16;
-      font-size: 15px;
+      font-family: var(--font-sans);
+      font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); margin-top: 10px; }
-    .key-box {
-      background: #070b08;
-      border: 1px dashed var(--accent);
-      padding: 16px;
+      padding: 12px 16px;
       border-radius: 8px;
-      font-family: monospace;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+      margin-top: 10px;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .key-display {
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 18px;
+      font-family: var(--font-mono);
       font-size: 20px;
+      font-weight: 600;
       text-align: center;
-      margin: 16px 0;
+      letter-spacing: 0.04em;
+      margin: 18px 0;
       user-select: all;
     }
-    .err { color: var(--danger); font-size: 13px; margin-top: 10px; }
+
+    .err { color: var(--danger); font-size: 13px; margin-top: 12px; }
+
+    footer {
+      margin-top: 40px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1 id="proj-title">Yükleniyor...</h1>
-      <p class="sub">Paketini seç, reklam adımlarını geç ve anahtarını al.</p>
-    </header>
+  <div class="shell">
+    <div>
+      <div class="top-badge">Verified Gate</div>
+      <h1 id="proj-title">Loading...</h1>
+      <p class="sub">Select a duration tier below and complete the verification steps to receive your key.</p>
+    </div>
 
-    <div id="tiers-view"></div>
+    <div id="tiers-view" class="tiers-stack"></div>
 
     <div id="step-view" class="panel">
-      <div style="display:flex; justify-content:space-between;">
-        <strong id="step-label">Adım 0 / 0</strong>
-        <span id="step-status" class="sub">Hazır</span>
+      <div class="step-header">
+        <strong id="step-label" style="font-size:15px;">Step 0 of 0</strong>
+        <span id="step-status" class="sub" style="margin:0;">Ready</span>
       </div>
-      <div class="bar"><div id="bar-fill" class="fill"></div></div>
-      <button id="ad-btn">Reklamı Aç</button>
-      <button id="verify-btn" style="display:none; margin-top:10px;">Adımı Doğrula</button>
-      <button id="claim-btn" style="display:none; margin-top:10px;">Anahtarı Oluştur</button>
+      <div id="segments" class="step-segments"></div>
+
+      <div class="instruction-box" id="step-hint">
+        Click the button below to open the sponsor page, wait for the timer to complete, then verify the step.
+      </div>
+
+      <button id="ad-btn" class="btn-primary">Open Sponsor Step</button>
+      <button id="verify-btn" class="btn-primary" style="display:none; margin-top:10px;">Verify Step</button>
+      <button id="claim-btn" class="btn-primary" style="display:none; margin-top:10px;">Generate Access Key</button>
       <p id="err-msg" class="err"></p>
-      <button class="btn-ghost" onclick="location.reload()">Vazgeç</button>
+      <button class="btn-ghost" onclick="location.reload()">Cancel & Choose Another Tier</button>
     </div>
 
     <div id="result-view" class="panel">
-      <strong>Erişim Anahtarın Hazır</strong>
-      <p id="exp-text" class="sub" style="margin-top:4px;"></p>
-      <div id="key-out" class="key-box"></div>
-      <button id="copy-btn">Kopyala</button>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">Access Key Issued</strong>
+        <span class="top-badge" style="margin:0;">Active</span>
+      </div>
+      <p id="exp-text" class="sub"></p>
+      <div id="key-out" class="key-display"></div>
+      <button id="copy-btn" class="btn-primary">Copy License Key</button>
+      <button class="btn-ghost" onclick="location.reload()">Get Another Key</button>
     </div>
   </div>
+
+  <footer>Powered by KeyGate</footer>
 
   <script>
     const slug = location.pathname.split('/p/')[1]?.replace(/\/$/, '');
@@ -118,20 +235,20 @@
       const res = await fetch(`/api/tiers?slug=${encodeURIComponent(slug)}`);
       const data = await res.json();
       if (!res.ok) {
-        document.getElementById('proj-title').textContent = 'Proje Bulunamadı';
+        document.getElementById('proj-title').textContent = 'Project Not Found';
         return;
       }
       document.getElementById('proj-title').textContent = data.project.name;
       tiersView.innerHTML = '';
       data.tiers.forEach(t => {
         const el = document.createElement('div');
-        el.className = 'tier';
+        el.className = 'tier-card';
         el.innerHTML = `
           <div>
-            <strong>${t.name}</strong>
-            <div class="sub">${t.duration_hours} saat geçerli</div>
+            <div class="tier-name">${t.name}</div>
+            <div class="tier-dur">Valid for ${t.duration_hours} hours</div>
           </div>
-          <span class="badge">${t.required_ads} Reklam</span>
+          <span class="tier-pill">${t.required_ads} ${t.required_ads === 1 ? 'Step' : 'Steps'}</span>
         `;
         el.onclick = () => startSession(t.id);
         tiersView.appendChild(el);
@@ -153,22 +270,33 @@
       updateUI();
     }
 
+    function renderSegments() {
+      const container = document.getElementById('segments');
+      container.innerHTML = '';
+      for (let i = 0; i < state.total; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'seg' + (i < state.step ? ' done' : '');
+        container.appendChild(seg);
+      }
+    }
+
     function updateUI() {
       errMsg.textContent = '';
-      document.getElementById('step-label').textContent = `Adım ${state.step} / ${state.total}`;
-      document.getElementById('bar-fill').style.width = `${(state.step / state.total) * 100}%`;
+      renderSegments();
+      document.getElementById('step-label').textContent = `Step ${state.step} of ${state.total}`;
 
       if (state.step >= state.total) {
         adBtn.style.display = 'none';
         verifyBtn.style.display = 'none';
         claimBtn.style.display = 'block';
-        document.getElementById('step-status').textContent = 'Tamamlandı';
+        document.getElementById('step-status').textContent = 'Completed';
+        document.getElementById('step-hint').textContent = 'All verification steps are complete. Generate your key below.';
       } else {
         adBtn.style.display = 'block';
         adBtn.disabled = false;
         verifyBtn.style.display = 'none';
         claimBtn.style.display = 'none';
-        document.getElementById('step-status').textContent = 'Reklam bekleniyor';
+        document.getElementById('step-status').textContent = 'Waiting';
       }
     }
 
@@ -183,20 +311,24 @@
       const data = await res.json();
       if (!res.ok) { errMsg.textContent = data.error; adBtn.disabled = false; return; }
 
-      window.open(data.ad_url, '_blank');
+      if (data.ad_url && data.ad_url.startsWith('http')) {
+        window.open(data.ad_url, '_blank');
+      }
+
+      document.getElementById('step-status').textContent = 'In progress';
       let left = data.wait_seconds;
       verifyBtn.style.display = 'block';
       verifyBtn.disabled = true;
-      verifyBtn.textContent = `Bekleniyor (${left}s)`;
+      verifyBtn.textContent = `Please wait (${left}s)`;
 
       const t = setInterval(() => {
         left--;
         if (left <= 0) {
           clearInterval(t);
           verifyBtn.disabled = false;
-          verifyBtn.textContent = 'Adımı Doğrula';
+          verifyBtn.textContent = 'Verify & Continue';
         } else {
-          verifyBtn.textContent = `Bekleniyor (${left}s)`;
+          verifyBtn.textContent = `Please wait (${left}s)`;
         }
       }, 1000);
     };
@@ -227,10 +359,10 @@
       stepView.classList.remove('active');
       resultView.classList.add('active');
       document.getElementById('key-out').textContent = data.key;
-      document.getElementById('exp-text').textContent = `Bitiş: ${new Date(data.expires_at).toLocaleString('tr-TR')}`;
+      document.getElementById('exp-text').textContent = `Expires on ${new Date(data.expires_at).toLocaleString('en-US')}`;
       document.getElementById('copy-btn').onclick = () => {
         navigator.clipboard.writeText(data.key);
-        document.getElementById('copy-btn').textContent = 'Kopyalandı';
+        document.getElementById('copy-btn').textContent = 'Copied to Clipboard';
       };
     };
 
