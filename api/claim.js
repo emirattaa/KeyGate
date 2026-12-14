@@ -3,13 +3,13 @@ import { supabase, setCors, generateKeyCode } from './_lib.js';
 export default async function handler(req, res) {
   setCors(res);
   if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Yöntem desteklenmiyor.' });
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
 
   const { action, slug, tier_id, session_id } = req.body || {};
 
   if (action === 'start_session') {
     const { data: project } = await supabase.from('projects').select('id').eq('slug', slug).single();
-    if (!project) return res.status(404).json({ error: 'Proje bulunamadı.' });
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
 
     const { data: tier } = await supabase
       .from('tiers')
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
       .eq('project_id', project.id)
       .single();
 
-    if (!tier) return res.status(404).json({ error: 'Paket bulunamadı.' });
+    if (!tier) return res.status(404).json({ error: 'Tier not found.' });
 
     const { data: session, error } = await supabase
       .from('sessions')
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       .eq('id', session_id)
       .single();
 
-    if (!session) return res.status(404).json({ error: 'Oturum bulunamadı.' });
+    if (!session) return res.status(404).json({ error: 'Session not found.' });
 
     await supabase
       .from('sessions')
@@ -68,13 +68,13 @@ export default async function handler(req, res) {
       .eq('id', session_id)
       .single();
 
-    if (!session) return res.status(404).json({ error: 'Oturum bulunamadı.' });
-    if (!session.step_started_at) return res.status(400).json({ error: 'Önce reklamı açmalısın.' });
+    if (!session) return res.status(404).json({ error: 'Session not found.' });
+    if (!session.step_started_at) return res.status(400).json({ error: 'Open the sponsor link first.' });
 
     const elapsed = (Date.now() - new Date(session.step_started_at).getTime()) / 1000;
     if (elapsed < session.tiers.ad_wait_seconds) {
       return res.status(400).json({
-        error: `Çok hızlı geçtin. ${Math.ceil(session.tiers.ad_wait_seconds - elapsed)} saniye bekle.`
+        error: `Verification too fast. Wait ${Math.ceil(session.tiers.ad_wait_seconds - elapsed)} more seconds.`
       });
     }
 
@@ -100,9 +100,9 @@ export default async function handler(req, res) {
       .eq('id', session_id)
       .single();
 
-    if (!session) return res.status(404).json({ error: 'Oturum bulunamadı.' });
-    if (!session.completed) return res.status(403).json({ error: 'Reklam adımları tamamlanmadı.' });
-    if (session.claimed) return res.status(409).json({ error: 'Bu oturumun anahtarı zaten alındı.' });
+    if (!session) return res.status(404).json({ error: 'Session not found.' });
+    if (!session.completed) return res.status(403).json({ error: 'Complete all verification steps first.' });
+    if (session.claimed) return res.status(409).json({ error: 'Key already issued for this session.' });
 
     const keyCode = generateKeyCode('KG');
     const expiresAt = new Date(Date.now() + session.tiers.duration_hours * 3600 * 1000).toISOString();
@@ -124,5 +124,5 @@ export default async function handler(req, res) {
     });
   }
 
-  return res.status(400).json({ error: 'Geçersiz işlem.' });
+  return res.status(400).json({ error: 'Invalid action.' });
 }
