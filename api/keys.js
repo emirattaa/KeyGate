@@ -5,11 +5,11 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const user = await getAuthUser(req);
-  if (!user) return res.status(401).json({ error: 'Giriş yapmalısın.' });
+  if (!user) return res.status(401).json({ error: 'Authentication required.' });
 
   const projectId = req.method === 'GET' ? req.query.project_id : req.body?.project_id;
   const access = await getProjectAccess(user.id, projectId);
-  if (!access) return res.status(403).json({ error: 'Yetkisiz.' });
+  if (!access) return res.status(403).json({ error: 'Unauthorized.' });
 
   if (req.method === 'GET') {
     const { data, error } = await supabase
@@ -17,13 +17,12 @@ export default async function handler(req, res) {
       .select('*')
       .eq('project_id', projectId)
       .order('created_at', { ascending: false })
-      .limit(200);
+      .limit(250);
 
     if (error) return res.status(500).json({ error: error.message });
     return res.status(200).json({ keys: data || [] });
   }
 
-  // Manuel anahtar oluşturma
   if (req.method === 'POST') {
     const { duration_hours, note } = req.body || {};
     const hours = Number(duration_hours || 24);
@@ -35,7 +34,7 @@ export default async function handler(req, res) {
       .insert({
         key_code: keyCode,
         project_id: projectId,
-        tier_name: `Manuel (${hours}s)`,
+        tier_name: `Manual (${hours}h)`,
         note: (note || '').trim() || null,
         expires_at: expiresAt
       })
@@ -46,10 +45,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ key: data });
   }
 
-  // Anlık işlemler: Çıkar (revoke), Geri Al, HWID Sıfırla, Süre Ekle
   if (req.method === 'PATCH') {
     const { key_code, action, hours } = req.body || {};
-    if (!key_code || !action) return res.status(400).json({ error: 'Eksik parametre.' });
+    if (!key_code || !action) return res.status(400).json({ error: 'Missing parameters.' });
 
     if (action === 'revoke') {
       await supabase.from('keys').update({ revoked: true }).eq('key_code', key_code).eq('project_id', projectId);
@@ -81,5 +79,5 @@ export default async function handler(req, res) {
     return res.status(200).json({ deleted: true });
   }
 
-  return res.status(405).json({ error: 'Yöntem desteklenmiyor.' });
+  return res.status(405).json({ error: 'Method not allowed.' });
 }
