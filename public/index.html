@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeyGate — License & Key Infrastructure</title>
+  <title>KeyGate — License, HWID & Anti-Alt Infrastructure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -53,7 +53,7 @@
       z-index: 20;
     }
     .nav-inner {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -159,7 +159,7 @@
 
     /* Landing + Auth Split */
     .landing-wrap {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 48px 20px 64px;
       display: grid;
@@ -248,7 +248,7 @@
 
     /* Workspace Container */
     .workspace {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 28px 20px 64px;
     }
@@ -302,7 +302,7 @@
     /* Sub-navigation Tabs */
     .subnav {
       display: flex;
-      gap: 20px;
+      gap: 22px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 22px;
       overflow-x: auto;
@@ -383,6 +383,73 @@
     .badge-warn { background: var(--warn-soft); color: var(--warn); }
     .badge-neutral { background: var(--surface-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
 
+    /* HWID Grouped Cards & Nested Accounts */
+    .hwid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .hwid-card.is-banned {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .hwid-header {
+      background: var(--surface-elevated);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .hwid-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hwid-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .hwid-sub-section {
+      padding: 14px 18px;
+    }
+    .sub-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .nested-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .nested-table th {
+      background: rgba(255,255,255,0.02);
+      padding: 8px 12px;
+    }
+    .nested-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nested-table tr:last-child td { border-bottom: none; }
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -449,15 +516,15 @@
   <!-- PUBLIC LANDING + AUTH -->
   <main id="auth-view" class="landing-wrap" style="display:none;">
     <div>
-      <div class="eyebrow">Serverless Key Infrastructure</div>
-      <h1 class="hero-title">Ad-gated access keys with instant HWID control.</h1>
+      <div class="eyebrow">Serverless Key & HWID Infrastructure</div>
+      <h1 class="hero-title">Ad-gated keys, HWID bans, and multi-account tracking.</h1>
       <p class="hero-desc">
-        Create isolated projects, configure custom ad-step rules for 1h, 12h, or 24h keys, manage staff roles, and verify Roblox Luau or REST clients in real time.
+        Configure custom ad-step rules for timed access keys, track every Roblox or client account linked to a hardware ID, and ban devices across alt accounts in one click.
       </p>
 
       <div class="preview-window">
         <div class="preview-bar">
-          <span class="mono">GET /api/verify?project=hub&key=KG-9A2F-41C0-8E11</span>
+          <span class="mono">GET /api/verify?project=hub&key=KG-9A2F&hwid=A8F1...&account=Player1</span>
           <span class="badge badge-ok">200 OK</span>
         </div>
         <div class="preview-body">
@@ -472,16 +539,16 @@
 
       <div class="spec-list">
         <div class="spec-row">
+          <strong>HWID Ban Enforcement</strong>
+          <span>Blocks banned devices even on newly generated keys</span>
+        </div>
+        <div class="spec-row">
+          <strong>Alt-Account Telemetry</strong>
+          <span>Groups every account that connects from the same HWID</span>
+        </div>
+        <div class="spec-row">
           <strong>Server-Enforced Ad Timers</strong>
           <span>Blocks step skipping with PostgreSQL timestamps</span>
-        </div>
-        <div class="spec-row">
-          <strong>Live Session Revocation</strong>
-          <span>Kick active users or reset HWID locks in one click</span>
-        </div>
-        <div class="spec-row">
-          <strong>Multi-Operator Workspaces</strong>
-          <span>Assign moderator or admin roles per project</span>
         </div>
       </div>
     </div>
@@ -515,7 +582,7 @@
       <div class="section-head">
         <div>
           <h1 class="page-title">Projects</h1>
-          <p class="muted">Select a workspace to manage keys, ad tiers, and team access.</p>
+          <p class="muted">Select a workspace to manage keys, HWID bans, account telemetry, and ad tiers.</p>
         </div>
       </div>
 
@@ -561,6 +628,7 @@
 
       <nav class="subnav">
         <button class="active" onclick="switchTab('keys', this)">Keys & Live Sessions</button>
+        <button onclick="switchTab('hwids', this)">HWIDs & Data</button>
         <button onclick="switchTab('tiers', this)">Ad Tiers</button>
         <button onclick="switchTab('members', this)">Team Members</button>
         <button onclick="switchTab('luau', this)">Luau & API</button>
@@ -636,7 +704,60 @@
         </div>
       </div>
 
-      <!-- TAB 2: TIERS -->
+      <!-- TAB 2: HWIDS & DATA (MULTI-ACCOUNT TRACKER + HWID BAN) -->
+      <div id="tab-hwids" style="display:none;">
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Tracked HWIDs</div>
+            <div class="metric-val mono" id="hw-total">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Multi-Account HWIDs</div>
+            <div class="metric-val mono" id="hw-alts">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Banned HWIDs</div>
+            <div class="metric-val mono" id="hw-banned">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Accounts Logged</div>
+            <div class="metric-val mono" id="hw-accounts">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Ban Hardware ID (HWID)</div>
+          <div class="grid-3" style="align-items:end;">
+            <div>
+              <label>Target HWID</label>
+              <input id="ban-hwid-input" class="mono" placeholder="Paste ClientId / HWID..." />
+            </div>
+            <div>
+              <label>Ban Reason</label>
+              <input id="ban-reason-input" placeholder="e.g. Ban evasion / Exploiting" />
+            </div>
+            <div>
+              <button class="btn-danger" style="width:100%; padding:10px;" onclick="banHwidFromForm()">Ban HWID & Revoke Keys</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group">
+            <button class="btn-secondary btn-xs" id="hwflt-all" onclick="setHwidFilter('all')">All HWIDs</button>
+            <button class="btn-ghost btn-xs" id="hwflt-alts" onclick="setHwidFilter('alts')">Multi-Account (Alts)</button>
+            <button class="btn-ghost btn-xs" id="hwflt-banned" onclick="setHwidFilter('banned')">Banned Only</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="hwid-search" placeholder="Search HWID, Roblox user, ID, key..." style="width:250px; padding:6px 10px; font-size:13px;" oninput="renderHwidsList()" />
+            <button class="btn-ghost btn-xs" onclick="loadHwids()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="hwids-container"></div>
+      </div>
+
+      <!-- TAB 3: TIERS -->
       <div id="tab-tiers" style="display:none;">
         <div class="panel">
           <div class="panel-title">Add Access Tier</div>
@@ -655,7 +776,7 @@
         <div id="tiers-list"></div>
       </div>
 
-      <!-- TAB 3: MEMBERS -->
+      <!-- TAB 4: MEMBERS -->
       <div id="tab-members" style="display:none;">
         <div class="panel">
           <div class="panel-title">Add Staff Member</div>
@@ -667,7 +788,7 @@
             <div>
               <label>Permission Role</label>
               <select id="m-role">
-                <option value="mod">Moderator (Keys & Tiers)</option>
+                <option value="mod">Moderator (Keys, HWIDs & Tiers)</option>
                 <option value="admin">Admin (Full Access + Staff)</option>
               </select>
             </div>
@@ -684,15 +805,15 @@
         </div>
       </div>
 
-      <!-- TAB 4: LUAU & API -->
+      <!-- TAB 5: LUAU & API -->
       <div id="tab-luau" style="display:none;">
         <div class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <div class="panel-title" style="margin:0;">Roblox Luau Client Verification</div>
+            <div class="panel-title" style="margin:0;">Roblox Luau Client Verification (HWID + Account Telemetry)</div>
             <button class="btn-primary btn-xs" onclick="copyText('luau-code', 'Luau script copied')">Copy Luau Script</button>
           </div>
           <p class="muted" style="margin-bottom:12px;">
-            Place this loader at the top of your script. It locks the key to the player's HWID on first run and kicks immediately if revoked or expired.
+            Automatically captures the player's HWID (<span class="mono">GetClientId</span>), Roblox Username, UserId, and Executor. If an alt account joins from the same HWID, it is logged under that HWID in the <strong>HWIDs & Data</strong> tab.
           </p>
           <pre id="luau-code"></pre>
         </div>
@@ -717,14 +838,30 @@
     let currentUser = null;
     let currentProject = null;
     let cachedKeys = [];
+    let cachedHwids = [];
     let keyFilter = 'all';
+    let hwidFilter = 'all';
     let countdownTimer = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function notify(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyStr(val, label) {
+      navigator.clipboard.writeText(val);
+      notify(label || 'Copied to clipboard');
     }
 
     function copyText(elementId, label) {
@@ -823,10 +960,10 @@
         card.innerHTML = `
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong style="font-size:16px;">${p.name}</strong>
-              <span class="badge badge-ok">${p.role.toUpperCase()}</span>
+              <strong style="font-size:16px;">${esc(p.name)}</strong>
+              <span class="badge badge-ok">${esc(p.role.toUpperCase())}</span>
             </div>
-            <div class="mono muted" style="font-size:12px; margin-top:6px;">/p/${p.slug}</div>
+            <div class="mono muted" style="font-size:12px; margin-top:6px;">/p/${esc(p.slug)}</div>
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn-primary btn-xs" style="flex:1;" id="open-${p.id}">Open Console</button>
@@ -835,10 +972,7 @@
         `;
         grid.appendChild(card);
         document.getElementById(`open-${p.id}`).onclick = () => openProject(p);
-        document.getElementById(`copy-${p.id}`).onclick = () => {
-          navigator.clipboard.writeText(claimPath);
-          notify('Claim URL copied');
-        };
+        document.getElementById(`copy-${p.id}`).onclick = () => copyStr(claimPath, 'Claim URL copied');
       });
     }
 
@@ -889,6 +1023,7 @@
 
       renderCodeSnippets(p);
       loadKeys();
+      loadHwids();
       loadTiers();
       loadMembers();
 
@@ -897,16 +1032,16 @@
     }
 
     function copyClaimLink() {
-      navigator.clipboard.writeText(`${location.origin}/p/${currentProject.slug}`);
-      notify('Claim URL copied');
+      copyStr(`${location.origin}/p/${currentProject.slug}`, 'Claim URL copied');
     }
 
     function switchTab(name, btn) {
-      ['keys', 'tiers', 'members', 'luau'].forEach(t => {
+      ['keys', 'hwids', 'tiers', 'members', 'luau'].forEach(t => {
         document.getElementById(`tab-${t}`).style.display = t === name ? 'block' : 'none';
       });
       document.querySelectorAll('.subnav button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (name === 'hwids') loadHwids();
     }
 
     function setKeyFilter(f) {
@@ -980,17 +1115,17 @@
             : '<span class="badge badge-ok">Active</span>';
 
         const hwidCell = k.hwid
-          ? `<span class="badge badge-neutral mono">${k.hwid.slice(0, 12)}...</span>`
+          ? `<span class="badge badge-neutral mono" style="cursor:pointer;" title="${esc(k.hwid)}" onclick="copyStr('${esc(k.hwid)}', 'HWID copied')">${esc(k.hwid.slice(0, 12))}...</span>`
           : '<span class="muted">Unbound</span>';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>
-            <span class="mono" style="font-weight:600; cursor:pointer;" onclick="navigator.clipboard.writeText('${k.key_code}'); notify('Key copied');">${k.key_code}</span>
+            <span class="mono" style="font-weight:600; cursor:pointer;" onclick="copyStr('${esc(k.key_code)}', 'Key copied')">${esc(k.key_code)}</span>
           </td>
           <td>
-            <div>${k.tier_name}</div>
-            ${k.note ? `<div class="muted" style="font-size:12px;">${k.note}</div>` : ''}
+            <div>${esc(k.tier_name)}</div>
+            ${k.note ? `<div class="muted" style="font-size:12px;">${esc(k.note)}</div>` : ''}
           </td>
           <td>${hwidCell}</td>
           <td class="mono">${k.revoked ? '—' : formatRemaining(expMs)}</td>
@@ -998,10 +1133,11 @@
           <td>
             <div class="actions">
               ${k.revoked
-                ? `<button class="btn-secondary btn-xs" onclick="keyAction('${k.key_code}', 'unrevoke')">Restore</button>`
-                : `<button class="btn-danger btn-xs" onclick="keyAction('${k.key_code}', 'revoke')">Revoke</button>`}
-              <button class="btn-ghost btn-xs" onclick="keyAction('${k.key_code}', 'reset_hwid')">Reset HWID</button>
-              <button class="btn-ghost btn-xs" onclick="keyAction('${k.key_code}', 'extend', 24)">+24h</button>
+                ? `<button class="btn-secondary btn-xs" onclick="keyAction('${esc(k.key_code)}', 'unrevoke')">Restore</button>`
+                : `<button class="btn-danger btn-xs" onclick="keyAction('${esc(k.key_code)}', 'revoke')">Revoke</button>`}
+              <button class="btn-ghost btn-xs" onclick="keyAction('${esc(k.key_code)}', 'reset_hwid')">Reset HWID</button>
+              <button class="btn-ghost btn-xs" onclick="keyAction('${esc(k.key_code)}', 'extend', 24)">+24h</button>
+              ${k.hwid ? `<button class="btn-danger btn-xs" onclick="quickBanHwid('${esc(k.hwid)}')">Ban HWID</button>` : ''}
             </div>
           </td>
         `;
@@ -1032,6 +1168,196 @@
       loadKeys();
     }
 
+    /* HWIDS & DATA TAB LOGIC */
+    function setHwidFilter(f) {
+      hwidFilter = f;
+      ['all', 'alts', 'banned'].forEach(id => {
+        const btn = document.getElementById(`hwflt-${id}`);
+        btn.className = id === f ? 'btn-secondary btn-xs' : 'btn-ghost btn-xs';
+      });
+      renderHwidsList();
+    }
+
+    async function loadHwids() {
+      const data = await api(`/api/hwids?project_id=${currentProject.id}`);
+      cachedHwids = data.hwids || [];
+      renderHwidsList();
+    }
+
+    function renderHwidsList() {
+      const container = document.getElementById('hwids-container');
+      const query = (document.getElementById('hwid-search').value || '').trim().toLowerCase();
+
+      let altHwidCount = 0;
+      let bannedCount = 0;
+      let totalAccounts = 0;
+
+      cachedHwids.forEach(item => {
+        if (item.accounts.length > 1) altHwidCount++;
+        if (item.banned) bannedCount++;
+        totalAccounts += item.accounts.length;
+      });
+
+      document.getElementById('hw-total').textContent = cachedHwids.length;
+      document.getElementById('hw-alts').textContent = altHwidCount;
+      document.getElementById('hw-banned').textContent = bannedCount;
+      document.getElementById('hw-accounts').textContent = totalAccounts;
+
+      const filtered = cachedHwids.filter(item => {
+        if (hwidFilter === 'alts' && item.accounts.length < 2) return false;
+        if (hwidFilter === 'banned' && !item.banned) return false;
+        if (query) {
+          const accText = item.accounts.map(a => `${a.account_name} ${a.account_id} ${a.executor || ''} ${a.last_key || ''}`).join(' ');
+          const keyText = item.keys.map(k => k.key_code).join(' ');
+          const hay = `${item.hwid} ${item.ban_reason || ''} ${accText} ${keyText}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      container.innerHTML = '';
+      if (!filtered.length) {
+        container.innerHTML = '<div class="panel muted" style="text-align:center; padding:28px;">No HWID telemetry records match the current filter.</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'hwid-card' + (item.banned ? ' is-banned' : '');
+
+        const statusBadge = item.banned
+          ? `<span class="badge badge-bad">BANNED</span>`
+          : item.accounts.length > 1
+            ? `<span class="badge badge-warn">MULTI-ACCOUNT (${item.accounts.length})</span>`
+            : `<span class="badge badge-ok">CLEAN</span>`;
+
+        const lastSeenStr = item.last_seen_at ? new Date(item.last_seen_at).toLocaleString('en-US') : '—';
+
+        let accountsHtml = '';
+        if (item.accounts.length > 0) {
+          const rows = item.accounts.map(acc => `
+            <tr>
+              <td>
+                <strong>${esc(acc.account_name)}</strong>
+                ${acc.account_id ? `<span class="mono muted" style="font-size:12px; margin-left:6px;">ID: ${esc(acc.account_id)}</span>` : ''}
+              </td>
+              <td>
+                <span class="badge badge-neutral">${esc(acc.platform || 'Roblox')}</span>
+                ${acc.executor ? `<span class="mono muted" style="font-size:12px; margin-left:6px;">${esc(acc.executor)}</span>` : ''}
+              </td>
+              <td class="mono">${acc.last_key ? `<span style="cursor:pointer;" onclick="copyStr('${esc(acc.last_key)}', 'Key copied')">${esc(acc.last_key)}</span>` : '—'}</td>
+              <td class="mono">${acc.seen_count || 1}x</td>
+              <td class="muted">${new Date(acc.last_seen_at).toLocaleString('en-US')}</td>
+            </tr>
+          `).join('');
+
+          accountsHtml = `
+            <div class="sub-label">Linked Accounts (${item.accounts.length})</div>
+            <div class="table-wrap">
+              <table class="nested-table">
+                <thead>
+                  <tr>
+                    <th>Account / Username</th>
+                    <th>Platform & Executor</th>
+                    <th>Key Used</th>
+                    <th>Logins</th>
+                    <th>Last Seen</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          accountsHtml = `<div class="muted" style="font-size:13px;">No account telemetry logged yet (manually banned or unbound device).</div>`;
+        }
+
+        const boundKeysHtml = item.keys.length > 0
+          ? `<div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+               <span class="sub-label" style="margin:0 4px 0 0;">Bound Keys:</span>
+               ${item.keys.map(k => `<span class="badge ${k.revoked ? 'badge-bad' : 'badge-neutral'} mono">${esc(k.key_code)}</span>`).join('')}
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="hwid-header">
+            <div>
+              <div class="hwid-title-row">
+                <span class="hwid-code" title="Click to copy full HWID" onclick="copyStr('${esc(item.hwid)}', 'Full HWID copied')">${esc(item.hwid)}</span>
+                ${statusBadge}
+                <span class="muted" style="font-size:12px;">Last active: ${lastSeenStr}</span>
+              </div>
+              ${item.banned ? `<div style="color:var(--danger); font-size:12px; margin-top:6px;">Reason: ${esc(item.ban_reason)} ${item.banned_by ? `(by @${esc(item.banned_by)})` : ''}</div>` : ''}
+            </div>
+            <div class="actions">
+              ${item.banned
+                ? `<button class="btn-secondary btn-xs" onclick="unbanHwid('${esc(item.hwid)}')">Unban HWID</button>`
+                : `<button class="btn-danger btn-xs" onclick="quickBanHwid('${esc(item.hwid)}')">Ban HWID</button>`}
+            </div>
+          </div>
+          <div class="hwid-sub-section">
+            ${accountsHtml}
+            ${boundKeysHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    async function banHwidFromForm() {
+      const hwid = document.getElementById('ban-hwid-input').value.trim();
+      const reason = document.getElementById('ban-reason-input').value.trim();
+      if (!hwid) return notify('Enter an HWID to ban');
+      await api('/api/hwids', {
+        method: 'POST',
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          action: 'ban',
+          hwid,
+          reason: reason || 'Banned by administrator',
+          revoke_keys: true
+        })
+      });
+      document.getElementById('ban-hwid-input').value = '';
+      document.getElementById('ban-reason-input').value = '';
+      notify('HWID banned and associated keys revoked');
+      loadHwids();
+      loadKeys();
+    }
+
+    async function quickBanHwid(hwid) {
+      const reason = prompt(`Ban HWID (${hwid.slice(0, 16)}...)? Enter reason:`, 'Banned by administrator');
+      if (reason === null) return;
+      await api('/api/hwids', {
+        method: 'POST',
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          action: 'ban',
+          hwid,
+          reason: reason.trim() || 'Banned by administrator',
+          revoke_keys: true
+        })
+      });
+      notify('HWID banned');
+      loadHwids();
+      loadKeys();
+    }
+
+    async function unbanHwid(hwid) {
+      await api('/api/hwids', {
+        method: 'POST',
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          action: 'unban',
+          hwid
+        })
+      });
+      notify('HWID unbanned');
+      loadHwids();
+    }
+
+    /* TIERS */
     async function loadTiers() {
       const data = await api(`/api/tiers?project_id=${currentProject.id}`);
       const box = document.getElementById('tiers-list');
@@ -1041,7 +1367,7 @@
         div.className = 'panel';
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <strong style="font-size:15px;">${t.name}</strong>
+            <strong style="font-size:15px;">${esc(t.name)}</strong>
             <button class="btn-danger btn-xs" onclick="deleteTier('${t.id}')">Delete Tier</button>
           </div>
           <div class="grid-3" style="margin-bottom:12px;">
@@ -1051,9 +1377,9 @@
           </div>
           <div style="margin-bottom:12px;">
             <label>Sponsor / Ad URL</label>
-            <input id="tu-${t.id}" value="${t.ad_url}" />
+            <input id="tu-${t.id}" value="${esc(t.ad_url)}" />
           </div>
-          <button class="btn-secondary btn-xs" onclick="saveTier('${t.id}', '${t.name}')">Save Changes</button>
+          <button class="btn-secondary btn-xs" onclick="saveTier('${t.id}', '${esc(t.name)}')">Save Changes</button>
         `;
         box.appendChild(div);
       });
@@ -1101,6 +1427,7 @@
       loadTiers();
     }
 
+    /* MEMBERS */
     async function loadMembers() {
       const data = await api(`/api/members?project_id=${currentProject.id}`);
       const box = document.getElementById('members-list');
@@ -1114,8 +1441,8 @@
         row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border);';
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:10px;">
-            <strong class="mono">@${m.users.username}</strong>
-            <span class="badge badge-neutral">${m.role.toUpperCase()}</span>
+            <strong class="mono">@${esc(m.users.username)}</strong>
+            <span class="badge badge-neutral">${esc(m.role.toUpperCase())}</span>
           </div>
           <button class="btn-danger btn-xs" onclick="removeMember('${m.id}')">Remove</button>
         `;
@@ -1153,20 +1480,42 @@
     }
 
     function renderCodeSnippets(p) {
-      document.getElementById('luau-code').textContent = `-- KeyGate Verification Loader (${p.name})
+      document.getElementById('luau-code').textContent = `-- KeyGate Roblox Verification Loader (${p.name})
 local HttpService = game:GetService("HttpService")
 local RbxAnalytics = game:GetService("RbxAnalyticsService")
+local Players = game:GetService("Players")
 
 local PROJECT_SLUG = "${p.slug}"
 local VERIFY_ENDPOINT = "${location.origin}/api/verify"
 local USER_KEY = getgenv().Key or "PASTE-KEY-HERE"
 
+local function getExecutorName()
+    if type(identifyexecutor) == "function" then
+        local ok, name = pcall(identifyexecutor)
+        if ok and name then return tostring(name) end
+    end
+    if type(getexecutorname) == "function" then
+        local ok, name = pcall(getexecutorname)
+        if ok and name then return tostring(name) end
+    end
+    return "Roblox"
+end
+
 local function validateKey(key)
     local hwid = RbxAnalytics:GetClientId()
+    local player = Players.LocalPlayer
+    local accountName = player and player.Name or "Unknown"
+    local accountId = player and tostring(player.UserId) or ""
+    local executor = getExecutorName()
+
     local url = VERIFY_ENDPOINT
         .. "?project=" .. HttpService:UrlEncode(PROJECT_SLUG)
         .. "&key=" .. HttpService:UrlEncode(key)
         .. "&hwid=" .. HttpService:UrlEncode(hwid)
+        .. "&account=" .. HttpService:UrlEncode(accountName)
+        .. "&account_id=" .. HttpService:UrlEncode(accountId)
+        .. "&platform=Roblox"
+        .. "&executor=" .. HttpService:UrlEncode(executor)
 
     local ok, response = pcall(function()
         return game:HttpGet(url)
@@ -1185,14 +1534,14 @@ end
 
 local authorized, info = validateKey(USER_KEY)
 if not authorized then
-    game.Players.LocalPlayer:Kick("KeyGate: " .. tostring(info))
+    Players.LocalPlayer:Kick("KeyGate: " .. tostring(info))
     return
 end
 
 print("[KeyGate] Authenticated | Tier:", info.tier, "| Seconds left:", info.remaining_seconds)
 -- Execute your protected script below`;
 
-      document.getElementById('api-code').textContent = `GET ${location.origin}/api/verify?project=${p.slug}&key=KG-XXXX-XXXX-XXXX&hwid=DEVICE_ID
+      document.getElementById('api-code').textContent = `GET ${location.origin}/api/verify?project=${p.slug}&key=KG-XXXX-XXXX-XXXX&hwid=DEVICE_ID&account=Player1&account_id=123456&platform=Roblox&executor=Wave
 
 POST ${location.origin}/api/verify
 Content-Type: application/json
@@ -1200,7 +1549,11 @@ Content-Type: application/json
 {
   "project": "${p.slug}",
   "key": "KG-XXXX-XXXX-XXXX",
-  "hwid": "DEVICE_ID"
+  "hwid": "DEVICE_ID",
+  "account": "Player1",
+  "account_id": "123456",
+  "platform": "Roblox",
+  "executor": "Wave"
 }`;
     }
 
