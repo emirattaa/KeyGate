@@ -1,4 +1,4 @@
--- KeyGate SaaS Veritabanı Şeması
+-- KeyGate Database Schema (Compatible with existing setup)
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS tiers (
   duration_hours INTEGER NOT NULL,
   required_ads INTEGER NOT NULL,
   ad_wait_seconds INTEGER NOT NULL DEFAULT 10,
-  ad_url TEXT NOT NULL DEFAULT 'https://example.com/ad',
+  ad_url TEXT NOT NULL DEFAULT 'https://example.com/sponsor-ad',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
