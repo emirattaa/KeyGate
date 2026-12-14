@@ -5,7 +5,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const user = await getAuthUser(req);
-  if (!user) return res.status(401).json({ error: 'Giriş yapmalısın.' });
+  if (!user) return res.status(401).json({ error: 'Authentication required.' });
 
   if (req.method === 'GET') {
     const { data: owned } = await supabase
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
       .replace(/^-|-$/g, '');
 
     if (!name || !cleanSlug || cleanSlug.length < 3) {
-      return res.status(400).json({ error: 'Proje adı ve en az 3 karakterli URL kısa adı gerekli.' });
+      return res.status(400).json({ error: 'Project name and URL slug (min 3 characters) are required.' });
     }
 
     const apiKey = 'kg_live_' + randomToken(16);
@@ -52,14 +52,14 @@ export default async function handler(req, res) {
       .single();
 
     if (error) {
-      if (error.code === '23505') return res.status(409).json({ error: 'Bu proje URL adı zaten kullanımda.' });
+      if (error.code === '23505') return res.status(409).json({ error: 'This project slug is already in use.' });
       return res.status(500).json({ error: error.message });
     }
 
     await supabase.from('tiers').insert([
-      { project_id: project.id, name: '1 Saatlik Erişim', duration_hours: 1, required_ads: 1, ad_wait_seconds: 10, ad_url: 'https://example.com/ad-1' },
-      { project_id: project.id, name: '12 Saatlik Erişim', duration_hours: 12, required_ads: 2, ad_wait_seconds: 10, ad_url: 'https://example.com/ad-2' },
-      { project_id: project.id, name: '24 Saatlik Erişim', duration_hours: 24, required_ads: 3, ad_wait_seconds: 10, ad_url: 'https://example.com/ad-3' }
+      { project_id: project.id, name: '1 Hour Access', duration_hours: 1, required_ads: 1, ad_wait_seconds: 10, ad_url: 'https://example.com/ad-step-1' },
+      { project_id: project.id, name: '12 Hours Access', duration_hours: 12, required_ads: 2, ad_wait_seconds: 10, ad_url: 'https://example.com/ad-step-2' },
+      { project_id: project.id, name: '24 Hours Access', duration_hours: 24, required_ads: 3, ad_wait_seconds: 10, ad_url: 'https://example.com/ad-step-3' }
     ]);
 
     return res.status(200).json({ project: { ...project, role: 'owner' } });
@@ -77,5 +77,5 @@ export default async function handler(req, res) {
     return res.status(200).json({ deleted: true });
   }
 
-  return res.status(405).json({ error: 'Yöntem desteklenmiyor.' });
+  return res.status(405).json({ error: 'Method not allowed.' });
 }
