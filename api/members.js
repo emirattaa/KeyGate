@@ -5,11 +5,11 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const user = await getAuthUser(req);
-  if (!user) return res.status(401).json({ error: 'Giriş yapmalısın.' });
+  if (!user) return res.status(401).json({ error: 'Authentication required.' });
 
   const projectId = req.method === 'GET' ? req.query.project_id : req.body?.project_id;
   const access = await getProjectAccess(user.id, projectId);
-  if (!access) return res.status(403).json({ error: 'Bu projeye erişimin yok.' });
+  if (!access) return res.status(403).json({ error: 'No access to this project.' });
 
   if (req.method === 'GET') {
     const { data, error } = await supabase
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   }
 
   if (access.role !== 'owner' && access.role !== 'admin') {
-    return res.status(403).json({ error: 'Sadece proje sahibi veya admin ekip yönetebilir.' });
+    return res.status(403).json({ error: 'Only owners or admins can manage team members.' });
   }
 
   if (req.method === 'POST') {
@@ -35,8 +35,8 @@ export default async function handler(req, res) {
       .eq('username', cleanUser)
       .single();
 
-    if (!target) return res.status(404).json({ error: 'Bu kullanıcı adına sahip kayıtlı hesap bulunamadı.' });
-    if (target.id === access.project.owner_id) return res.status(400).json({ error: 'Proje sahibi zaten yetkili.' });
+    if (!target) return res.status(404).json({ error: 'User not found. They must sign up on KeyGate first.' });
+    if (target.id === access.project.owner_id) return res.status(400).json({ error: 'Project owner already has full access.' });
 
     const { data, error } = await supabase
       .from('project_members')
@@ -58,5 +58,5 @@ export default async function handler(req, res) {
     return res.status(200).json({ removed: true });
   }
 
-  return res.status(405).json({ error: 'Yöntem desteklenmiyor.' });
+  return res.status(405).json({ error: 'Method not allowed.' });
 }
