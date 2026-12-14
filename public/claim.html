@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyGate — Anahtar Al</title>
+  <style>
+    :root {
+      --bg: #0b100d;
+      --surface: #121a15;
+      --border: #233329;
+      --text: #edf3ef;
+      --muted: #8aa092;
+      --accent: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .wrap { width: 100%; max-width: 460px; }
+    header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    h1 { font-size: 24px; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .tier {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .tier:hover { border-color: var(--accent); }
+    .badge { background: #143320; color: var(--accent); padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: none; }
+    .panel.active { display: block; }
+    .bar { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; margin: 14px 0 20px; }
+    .fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); margin-top: 10px; }
+    .key-box {
+      background: #070b08;
+      border: 1px dashed var(--accent);
+      padding: 16px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 20px;
+      text-align: center;
+      margin: 16px 0;
+      user-select: all;
+    }
+    .err { color: var(--danger); font-size: 13px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="proj-title">Yükleniyor...</h1>
+      <p class="sub">Paketini seç, reklam adımlarını geç ve anahtarını al.</p>
+    </header>
+
+    <div id="tiers-view"></div>
+
+    <div id="step-view" class="panel">
+      <div style="display:flex; justify-content:space-between;">
+        <strong id="step-label">Adım 0 / 0</strong>
+        <span id="step-status" class="sub">Hazır</span>
+      </div>
+      <div class="bar"><div id="bar-fill" class="fill"></div></div>
+      <button id="ad-btn">Reklamı Aç</button>
+      <button id="verify-btn" style="display:none; margin-top:10px;">Adımı Doğrula</button>
+      <button id="claim-btn" style="display:none; margin-top:10px;">Anahtarı Oluştur</button>
+      <p id="err-msg" class="err"></p>
+      <button class="btn-ghost" onclick="location.reload()">Vazgeç</button>
+    </div>
+
+    <div id="result-view" class="panel">
+      <strong>Erişim Anahtarın Hazır</strong>
+      <p id="exp-text" class="sub" style="margin-top:4px;"></p>
+      <div id="key-out" class="key-box"></div>
+      <button id="copy-btn">Kopyala</button>
+    </div>
+  </div>
+
+  <script>
+    const slug = location.pathname.split('/p/')[1]?.replace(/\/$/, '');
+    let state = { sessionId: null, step: 0, total: 0 };
+
+    const tiersView = document.getElementById('tiers-view');
+    const stepView = document.getElementById('step-view');
+    const resultView = document.getElementById('result-view');
+    const adBtn = document.getElementById('ad-btn');
+    const verifyBtn = document.getElementById('verify-btn');
+    const claimBtn = document.getElementById('claim-btn');
+    const errMsg = document.getElementById('err-msg');
+
+    async function init() {
+      const res = await fetch(`/api/tiers?slug=${encodeURIComponent(slug)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('proj-title').textContent = 'Proje Bulunamadı';
+        return;
+      }
+      document.getElementById('proj-title').textContent = data.project.name;
+      tiersView.innerHTML = '';
+      data.tiers.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'tier';
+        el.innerHTML = `
+          <div>
+            <strong>${t.name}</strong>
+            <div class="sub">${t.duration_hours} saat geçerli</div>
+          </div>
+          <span class="badge">${t.required_ads} Reklam</span>
+        `;
+        el.onclick = () => startSession(t.id);
+        tiersView.appendChild(el);
+      });
+    }
+
+    async function startSession(tierId) {
+      const res = await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'start_session', slug, tier_id: tierId })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      state = { sessionId: data.session_id, step: 0, total: data.required_steps };
+      tiersView.style.display = 'none';
+      stepView.classList.add('active');
+      updateUI();
+    }
+
+    function updateUI() {
+      errMsg.textContent = '';
+      document.getElementById('step-label').textContent = `Adım ${state.step} / ${state.total}`;
+      document.getElementById('bar-fill').style.width = `${(state.step / state.total) * 100}%`;
+
+      if (state.step >= state.total) {
+        adBtn.style.display = 'none';
+        verifyBtn.style.display = 'none';
+        claimBtn.style.display = 'block';
+        document.getElementById('step-status').textContent = 'Tamamlandı';
+      } else {
+        adBtn.style.display = 'block';
+        adBtn.disabled = false;
+        verifyBtn.style.display = 'none';
+        claimBtn.style.display = 'none';
+        document.getElementById('step-status').textContent = 'Reklam bekleniyor';
+      }
+    }
+
+    adBtn.onclick = async () => {
+      adBtn.disabled = true;
+      errMsg.textContent = '';
+      const res = await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'start_ad', session_id: state.sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) { errMsg.textContent = data.error; adBtn.disabled = false; return; }
+
+      window.open(data.ad_url, '_blank');
+      let left = data.wait_seconds;
+      verifyBtn.style.display = 'block';
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = `Bekleniyor (${left}s)`;
+
+      const t = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(t);
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = 'Adımı Doğrula';
+        } else {
+          verifyBtn.textContent = `Bekleniyor (${left}s)`;
+        }
+      }, 1000);
+    };
+
+    verifyBtn.onclick = async () => {
+      verifyBtn.disabled = true;
+      const res = await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'complete_ad', session_id: state.sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) { errMsg.textContent = data.error; verifyBtn.disabled = false; return; }
+      state.step = data.current_step;
+      updateUI();
+    };
+
+    claimBtn.onclick = async () => {
+      claimBtn.disabled = true;
+      const res = await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'claim_key', session_id: state.sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) { errMsg.textContent = data.error; claimBtn.disabled = false; return; }
+
+      stepView.classList.remove('active');
+      resultView.classList.add('active');
+      document.getElementById('key-out').textContent = data.key;
+      document.getElementById('exp-text').textContent = `Bitiş: ${new Date(data.expires_at).toLocaleString('tr-TR')}`;
+      document.getElementById('copy-btn').onclick = () => {
+        navigator.clipboard.writeText(data.key);
+        document.getElementById('copy-btn').textContent = 'Kopyalandı';
+      };
+    };
+
+    init();
+  </script>
+</body>
+</html>
