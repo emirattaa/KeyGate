@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyGate — Yönetim</title>
+  <style>
+    :root {
+      --bg: #0c110e;
+      --surface: #141c17;
+      --border: #24332a;
+      --text: #eef3ef;
+      --muted: #8fa396;
+      --accent: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 720px; }
+    h1 { font-size: 24px; margin-bottom: 16px; }
+    h2 { font-size: 17px; margin: 24px 0 12px; color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0a0f0c;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    button {
+      margin-top: 14px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-del { background: var(--danger); color: #fff; padding: 6px 10px; margin-top: 0; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>KeyGate Yönetim</h1>
+
+    <div class="card">
+      <label>Admin Şifresi (ADMIN_SECRET)</label>
+      <input type="password" id="secret" placeholder="Vercel ortam değişkenindeki şifre" />
+      <button onclick="initAdmin()">Giriş Yap ve Yükle</button>
+    </div>
+
+    <div id="content" style="display:none;">
+      <h2>Paket ve Reklam Kuralları</h2>
+      <div id="tiers-box"></div>
+
+      <h2>Son Üretilen Anahtarlar</h2>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Anahtar</th>
+              <th>Paket</th>
+              <th>HWID</th>
+              <th>Bitiş</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="keys-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getSecret() {
+      return document.getElementById('secret').value.trim();
+    }
+
+    async function initAdmin() {
+      const tiersRes = await fetch('/api/config');
+      const tiersData = await tiersRes.json();
+
+      const keysRes = await fetch('/api/verify?list=1', {
+        headers: { 'x-admin-secret': getSecret() }
+      });
+      if (!keysRes.ok) return alert('Admin şifresi hatalı.');
+      const keysData = await keysRes.json();
+
+      document.getElementById('content').style.display = 'block';
+      renderTiers(tiersData.tiers);
+      renderKeys(keysData.keys);
+    }
+
+    function renderTiers(tiers) {
+      const box = document.getElementById('tiers-box');
+      box.innerHTML = '';
+      tiers.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <strong>${t.id.toUpperCase()} — ${t.label}</strong>
+          <div class="row">
+            <div>
+              <label>Süre (Saat)</label>
+              <input id="dur-${t.id}" type="number" value="${t.duration_hours}" />
+            </div>
+            <div>
+              <label>Reklam Sayısı</label>
+              <input id="ads-${t.id}" type="number" value="${t.required_ads}" />
+            </div>
+            <div>
+              <label>Bekleme (Sn)</label>
+              <input id="wait-${t.id}" type="number" value="${t.ad_wait_seconds}" />
+            </div>
+          </div>
+          <label>Reklam Linki (Linkvertise / LootLabs / Kendi Sayfan)</label>
+          <input id="url-${t.id}" type="text" value="${t.ad_url}" />
+          <button onclick="saveTier('${t.id}', '${t.label}')">Kaydet</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    async function saveTier(id, label) {
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-secret': getSecret()
+        },
+        body: JSON.stringify({
+          id,
+          label,
+          duration_hours: document.getElementById(`dur-${id}`).value,
+          required_ads: document.getElementById(`ads-${id}`).value,
+          ad_wait_seconds: document.getElementById(`wait-${id}`).value,
+          ad_url: document.getElementById(`url-${id}`).value
+        })
+      });
+      if (res.ok) alert(`${id} güncellendi.`);
+      else alert('Kaydedilemedi.');
+    }
+
+    function renderKeys(keys) {
+      const tbody = document.getElementById('keys-body');
+      tbody.innerHTML = '';
+      keys.forEach(k => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-family:monospace;">${k.key_code}</td>
+          <td>${k.tier_id}</td>
+          <td>${k.hwid || '-'}</td>
+          <td>${k.revoked ? 'İptal' : new Date(k.expires_at).toLocaleString('tr-TR')}</td>
+          <td>${k.revoked ? '' : `<button class="btn-del" onclick="revokeKey('${k.key_code}')">İptal Et</button>`}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function revokeKey(key) {
+      await fetch('/api/verify', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-secret': getSecret()
+        },
+        body: JSON.stringify({ key })
+      });
+      initAdmin();
+    }
+  </script>
+</body>
+</html>
