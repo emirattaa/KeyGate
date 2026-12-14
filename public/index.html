@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyGate — Erişim Anahtarı</title>
+  <style>
+    :root {
+      --bg: #0c110e;
+      --surface: #141c17;
+      --border: #24332a;
+      --text: #eef3ef;
+      --muted: #8fa396;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    header { margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .tier-list { display: flex; flex-direction: column; gap: 12px; }
+    .tier {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .tier:hover { border-color: var(--accent); }
+    .tier-title { font-size: 16px; font-weight: 600; }
+    .tier-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      background: #1a2e22;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: none;
+    }
+    .panel.active { display: block; }
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 14px 0 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #052e16;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .key-box {
+      background: #080c0a;
+      border: 1px dashed var(--accent);
+      padding: 16px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 20px;
+      text-align: center;
+      letter-spacing: 1px;
+      margin: 16px 0;
+      user-select: all;
+    }
+    .error { color: var(--danger); font-size: 13px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>KeyGate</h1>
+      <p class="sub">Süreyi seç, reklam adımlarını tamamla ve erişim anahtarını al.</p>
+    </header>
+
+    <section id="select-view" class="tier-list"></section>
+
+    <section id="step-view" class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="step-title">Adım 0 / 0</strong>
+        <span id="step-status" style="font-size:13px; color:var(--muted);">Hazır</span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <button id="ad-btn">Reklamı Aç</button>
+      <button id="verify-btn" style="display:none; margin-top:10px;">Adımı Doğrula</button>
+      <button id="claim-btn" style="display:none; margin-top:10px;">Anahtarı Oluştur</button>
+      <p id="err-msg" class="error"></p>
+      <button class="btn-secondary" onclick="location.reload()">Vazgeç</button>
+    </section>
+
+    <section id="result-view" class="panel">
+      <strong>Anahtarın Hazır</strong>
+      <p id="exp-info" class="sub" style="margin-top:4px;"></p>
+      <div id="key-output" class="key-box"></div>
+      <button id="copy-btn">Kopyala</button>
+      <button class="btn-secondary" onclick="location.reload()">Yeni Anahtar Al</button>
+    </section>
+  </div>
+
+  <script>
+    let state = { sessionId: null, step: 0, total: 0, wait: 10, adUrl: '' };
+    const selectView = document.getElementById('select-view');
+    const stepView = document.getElementById('step-view');
+    const resultView = document.getElementById('result-view');
+    const adBtn = document.getElementById('ad-btn');
+    const verifyBtn = document.getElementById('verify-btn');
+    const claimBtn = document.getElementById('claim-btn');
+    const errMsg = document.getElementById('err-msg');
+
+    async function loadTiers() {
+      const res = await fetch('/api/config');
+      const data = await res.json();
+      selectView.innerHTML = '';
+      data.tiers.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'tier';
+        el.innerHTML = `
+          <div>
+            <div class="tier-title">${t.label}</div>
+            <div class="tier-meta">${t.duration_hours} saat geçerli</div>
+          </div>
+          <span class="badge">${t.required_ads} Reklam</span>
+        `;
+        el.onclick = () => startSession(t.id);
+        selectView.appendChild(el);
+      });
+    }
+
+    async function startSession(tierId) {
+      const res = await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier_id: tierId })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      state = {
+        sessionId: data.session_id,
+        step: data.current_step,
+        total: data.required_steps,
+        wait: data.ad_wait_seconds,
+        adUrl: data.ad_url
+      };
+
+      selectView.style.display = 'none';
+      stepView.classList.add('active');
+      updateUI();
+    }
+
+    function updateUI() {
+      errMsg.textContent = '';
+      document.getElementById('step-title').textContent = `Adım ${state.step} / ${state.total}`;
+      document.getElementById('progress-fill').style.width = `${(state.step / state.total) * 100}%`;
+
+      if (state.step >= state.total) {
+        adBtn.style.display = 'none';
+        verifyBtn.style.display = 'none';
+        claimBtn.style.display = 'block';
+        document.getElementById('step-status').textContent = 'Tamamlandı';
+      } else {
+        adBtn.style.display = 'block';
+        adBtn.disabled = false;
+        verifyBtn.style.display = 'none';
+        claimBtn.style.display = 'none';
+        document.getElementById('step-status').textContent = 'Reklam bekleniyor';
+      }
+    }
+
+    adBtn.onclick = async () => {
+      errMsg.textContent = '';
+      adBtn.disabled = true;
+      const res = await fetch('/api/session', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: state.sessionId, action: 'start_ad' })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errMsg.textContent = data.error;
+        adBtn.disabled = false;
+        return;
+      }
+
+      window.open(data.ad_url, '_blank');
+      let left = data.wait_seconds;
+      verifyBtn.style.display = 'block';
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = `Bekleniyor (${left}s)`;
+
+      const timer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(timer);
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = 'Adımı Doğrula';
+        } else {
+          verifyBtn.textContent = `Bekleniyor (${left}s)`;
+        }
+      }, 1000);
+    };
+
+    verifyBtn.onclick = async () => {
+      verifyBtn.disabled = true;
+      const res = await fetch('/api/session', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: state.sessionId, action: 'complete_ad' })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errMsg.textContent = data.error;
+        verifyBtn.disabled = false;
+        return;
+      }
+      state.step = data.current_step;
+      updateUI();
+    };
+
+    claimBtn.onclick = async () => {
+      claimBtn.disabled = true;
+      const res = await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: state.sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errMsg.textContent = data.error;
+        claimBtn.disabled = false;
+        return;
+      }
+
+      stepView.classList.remove('active');
+      resultView.classList.add('active');
+      document.getElementById('key-output').textContent = data.key;
+      document.getElementById('exp-info').textContent =
+        `Bitiş: ${new Date(data.expires_at).toLocaleString('tr-TR')}`;
+
+      document.getElementById('copy-btn').onclick = () => {
+        navigator.clipboard.writeText(data.key);
+        document.getElementById('copy-btn').textContent = 'Kopyalandı';
+      };
+    };
+
+    loadTiers();
+  </script>
+</body>
+</html>
