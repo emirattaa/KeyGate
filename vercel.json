@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/p/:slug", "destination": "/claim.html" },
     { "source": "/", "destination": "/index.html" }
   ]
 }
