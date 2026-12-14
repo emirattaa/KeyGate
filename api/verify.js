@@ -8,6 +8,10 @@ export default async function handler(req, res) {
   const projectRef = (src.project || '').trim();
   const key = (src.key || '').trim();
   const hwid = (src.hwid || '').trim();
+  const accountName = (src.account || src.username || '').trim();
+  const accountId = String(src.account_id || src.userid || '').trim();
+  const platform = (src.platform || 'Roblox').trim();
+  const executor = (src.executor || '').trim();
 
   if (!projectRef || !key) {
     return res.status(400).json({ valid: false, reason: 'Missing project or key parameter.' });
@@ -21,6 +25,60 @@ export default async function handler(req, res) {
 
   if (!project) {
     return res.status(404).json({ valid: false, reason: 'Project not found.' });
+  }
+
+  // Record HWID + Account telemetry even on attempted connections (tracks alts & ban evaders)
+  if (hwid) {
+    const resolvedAccount = accountName || 'Unidentified Client';
+    const { data: existingAcc } = await supabase
+      .from('hwid_accounts')
+      .select('id, seen_count')
+      .eq('project_id', project.id)
+      .eq('hwid', hwid)
+      .eq('account_name', resolvedAccount)
+      .eq('account_id', accountId)
+      .single();
+
+    if (existingAcc) {
+      await supabase
+        .from('hwid_accounts')
+        .update({
+          last_seen_at: new Date().toISOString(),
+          seen_count: Number(existingAcc.seen_count || 1) + 1,
+          last_key: key,
+          platform: platform || 'Roblox',
+          ...(executor ? { executor } : {})
+        })
+        .eq('id', existingAcc.id);
+    } else {
+      await supabase
+        .from('hwid_accounts')
+        .insert({
+          project_id: project.id,
+          hwid,
+          account_name: resolvedAccount,
+          account_id: accountId,
+          platform: platform || 'Roblox',
+          executor: executor || null,
+          last_key: key
+        });
+    }
+
+    // Check if HWID is banned
+    const { data: bannedHwid } = await supabase
+      .from('banned_hwids')
+      .select('reason')
+      .eq('project_id', project.id)
+      .eq('hwid', hwid)
+      .single();
+
+    if (bannedHwid) {
+      return res.status(403).json({
+        valid: false,
+        banned: true,
+        reason: `HWID Banned: ${bannedHwid.reason}`
+      });
+    }
   }
 
   const { data: record } = await supabase
