@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeyGate — Erişim Anahtarı</title>
+  <title>KeyGate — Dağıtıcı Paneli</title>
   <style>
     :root {
-      --bg: #0c110e;
-      --surface: #141c17;
-      --border: #24332a;
-      --text: #eef3ef;
-      --muted: #8fa396;
+      --bg: #0b100d;
+      --surface: #121a15;
+      --surface-2: #17221b;
+      --border: #233329;
+      --text: #edf3ef;
+      --muted: #8aa092;
       --accent: #22c55e;
-      --accent-dark: #15803d;
       --danger: #ef4444;
+      --warn: #eab308;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -21,269 +22,664 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 24px 16px;
     }
-    .wrap { width: 100%; max-width: 480px; }
-    header { margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
-    h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
-    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .tier-list { display: flex; flex-direction: column; gap: 12px; }
-    .tier {
+    .container { max-width: 1060px; margin: 0 auto; padding: 20px 16px; }
+    .auth-box {
+      max-width: 400px;
+      margin: 60px auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 24px;
+    }
+    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
+    h2 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
-      transition: border-color 0.15s;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .tier:hover { border-color: var(--accent); }
-    .tier-title { font-size: 16px; font-weight: 600; }
-    .tier-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .badge {
-      background: #1a2e22;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 6px;
+    .grid-projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
     }
-    .panel {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 20px;
-      display: none;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .panel.active { display: block; }
-    .progress-bar {
-      height: 6px;
-      background: var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      margin: 14px 0 20px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.25s;
-    }
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #052e16;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary {
-      background: transparent;
+    .proj-card { cursor: pointer; transition: border-color 0.15s; margin-bottom: 0; }
+    .proj-card:hover { border-color: var(--accent); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; }
+    .tab {
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .stat-num { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
+    .mono { font-family: monospace; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-ok { background: #143320; color: var(--accent); }
+    .pill-bad { background: #3b1515; color: var(--danger); }
+    .pill-exp { background: #2c2612; color: var(--warn); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    pre {
+      background: #070b08;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #c8e6c9;
       margin-top: 10px;
     }
-    .key-box {
-      background: #080c0a;
-      border: 1px dashed var(--accent);
-      padding: 16px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 20px;
-      text-align: center;
-      letter-spacing: 1px;
-      margin: 16px 0;
-      user-select: all;
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .err { color: var(--danger); font-size: 13px; margin-top: 10px; }
+    @media (max-width: 640px) {
+      .stats, .row-2, .row-3 { grid-template-columns: 1fr; }
     }
-    .error { color: var(--danger); font-size: 13px; margin-top: 12px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>KeyGate</h1>
-      <p class="sub">Süreyi seç, reklam adımlarını tamamla ve erişim anahtarını al.</p>
-    </header>
 
-    <section id="select-view" class="tier-list"></section>
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="auth-box" style="display:none;">
+    <h1>KeyGate</h1>
+    <p class="sub">Kendi anahtar dağıtım altyapını oluştur ve yönet.</p>
+    <label>Kullanıcı Adı</label>
+    <input id="auth-user" placeholder="ornek: emir" />
+    <label>Şifre</label>
+    <input id="auth-pass" type="password" placeholder="••••••" />
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button style="flex:1;" onclick="submitAuth('login')">Giriş Yap</button>
+      <button class="btn-ghost" style="flex:1;" onclick="submitAuth('register')">Kayıt Ol</button>
+    </div>
+    <p id="auth-err" class="err"></p>
+  </div>
 
-    <section id="step-view" class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong id="step-title">Adım 0 / 0</strong>
-        <span id="step-status" style="font-size:13px; color:var(--muted);">Hazır</span>
+  <!-- DASHBOARD VIEW -->
+  <div id="app-view" class="container" style="display:none;">
+    <div class="topbar">
+      <div>
+        <h1>KeyGate</h1>
+        <p class="sub" id="user-label"></p>
       </div>
-      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
-      <button id="ad-btn">Reklamı Aç</button>
-      <button id="verify-btn" style="display:none; margin-top:10px;">Adımı Doğrula</button>
-      <button id="claim-btn" style="display:none; margin-top:10px;">Anahtarı Oluştur</button>
-      <p id="err-msg" class="error"></p>
-      <button class="btn-secondary" onclick="location.reload()">Vazgeç</button>
-    </section>
+      <div style="display:flex; gap:8px;">
+        <button id="back-btn" class="btn-ghost" style="display:none;" onclick="showProjects()">Projelerim</button>
+        <button class="btn-ghost" onclick="logout()">Çıkış</button>
+      </div>
+    </div>
 
-    <section id="result-view" class="panel">
-      <strong>Anahtarın Hazır</strong>
-      <p id="exp-info" class="sub" style="margin-top:4px;"></p>
-      <div id="key-output" class="key-box"></div>
-      <button id="copy-btn">Kopyala</button>
-      <button class="btn-secondary" onclick="location.reload()">Yeni Anahtar Al</button>
-    </section>
+    <!-- PROJECTS LIST -->
+    <div id="projects-view">
+      <div class="card">
+        <h2>Yeni Proje Oluştur</h2>
+        <div class="row-2">
+          <div>
+            <label>Proje Adı</label>
+            <input id="new-proj-name" placeholder="Örn: Emoch Hub" />
+          </div>
+          <div>
+            <label>URL Kısa Adı (Slug)</label>
+            <input id="new-proj-slug" placeholder="Örn: emoch-hub" />
+          </div>
+        </div>
+        <button style="margin-top:12px;" onclick="createProject()">Proje Aç</button>
+        <p id="proj-err" class="err"></p>
+      </div>
+
+      <h2>Projelerin</h2>
+      <div id="projects-grid" class="grid-projects"></div>
+    </div>
+
+    <!-- SINGLE PROJECT DETAIL -->
+    <div id="project-detail" style="display:none;">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 id="detail-name" style="margin:0;"></h2>
+          <p class="sub">Anahtar Alma Linki: <a id="detail-link" target="_blank" style="color:var(--accent);"></a></p>
+        </div>
+        <button class="btn-sm" onclick="copyClaimLink()">Linki Kopyala</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('keys', this)">Anahtarlar (Canlı)</button>
+        <button class="tab" onclick="switchTab('tiers', this)">Paketler ve Reklamlar</button>
+        <button class="tab" onclick="switchTab('members', this)">Ekip Üyeleri</button>
+        <button class="tab" onclick="switchTab('luau', this)">Luau / API Kodu</button>
+      </div>
+
+      <!-- TAB: KEYS -->
+      <div id="tab-keys">
+        <div class="stats">
+          <div class="stat-box"><div class="sub">Aktif Anahtar</div><div class="stat-num" id="st-active">0</div></div>
+          <div class="stat-box"><div class="sub">İptal Edilen</div><div class="stat-num" id="st-revoked">0</div></div>
+          <div class="stat-box"><div class="sub">Toplam Dağıtılan</div><div class="stat-num" id="st-total">0</div></div>
+        </div>
+
+        <div class="card">
+          <h2>Manuel Anahtar Üret</h2>
+          <div class="row-2">
+            <div>
+              <label>Süre (Saat)</label>
+              <input id="man-hours" type="number" value="24" />
+            </div>
+            <div>
+              <label>Not (İsteğe Bağlı)</label>
+              <input id="man-note" placeholder="Örn: VIP Kullanıcı" />
+            </div>
+          </div>
+          <button style="margin-top:12px;" onclick="createManualKey()">Anahtar Üret</button>
+        </div>
+
+        <div class="card" style="overflow-x:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">Anahtar Alan Kullanıcılar</h2>
+            <button class="btn-ghost btn-sm" onclick="loadKeys()">Yenile</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Anahtar</th>
+                <th>Paket / Not</th>
+                <th>HWID</th>
+                <th>Kalan Süre</th>
+                <th>Durum</th>
+                <th>Anlık İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="keys-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: TIERS -->
+      <div id="tab-tiers" style="display:none;">
+        <div class="card">
+          <h2>Yeni Paket Ekle</h2>
+          <div class="row-3">
+            <div><label>Paket Adı</label><input id="t-name" placeholder="Örn: 48 Saatlik" /></div>
+            <div><label>Süre (Saat)</label><input id="t-dur" type="number" value="48" /></div>
+            <div><label>Reklam Sayısı</label><input id="t-ads" type="number" value="4" /></div>
+          </div>
+          <div class="row-2">
+            <div><label>Bekleme Süresi (Saniye)</label><input id="t-wait" type="number" value="10" /></div>
+            <div><label>Reklam Linki</label><input id="t-url" placeholder="https://linkvertise.com/..." /></div>
+          </div>
+          <button style="margin-top:12px;" onclick="addTier()">Paketi Ekle</button>
+        </div>
+        <div id="tiers-list"></div>
+      </div>
+
+      <!-- TAB: MEMBERS -->
+      <div id="tab-members" style="display:none;">
+        <div class="card">
+          <h2>Projeye İnsan Ekle</h2>
+          <div class="row-2">
+            <div><label>Kullanıcı Adı (KeyGate Hesabı)</label><input id="m-user" placeholder="Kullanıcı adı" /></div>
+            <div>
+              <label>Yetki</label>
+              <select id="m-role">
+                <option value="mod">Moderatör (Anahtar ve Paket Yönetimi)</option>
+                <option value="admin">Admin (Ekip Dahil Tam Yetki)</option>
+              </select>
+            </div>
+          </div>
+          <button style="margin-top:12px;" onclick="addMember()">Ekibe Ekle</button>
+          <p id="m-err" class="err"></p>
+        </div>
+        <div class="card">
+          <h2>Ekip Listesi</h2>
+          <div id="members-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB: LUAU -->
+      <div id="tab-luau" style="display:none;">
+        <div class="card">
+          <h2>Roblox Luau Doğrulama Kodu</h2>
+          <p class="sub">Bu kodu scriptinin en üstüne yapıştır. HWID otomatik alınır, süresi dolan veya panelden çıkardığın kişi anında engellenir.</p>
+          <pre id="luau-code"></pre>
+          <button style="margin-top:12px;" onclick="copyLuau()">Luau Kodunu Kopyala</button>
+        </div>
+      </div>
+
+    </div>
   </div>
 
   <script>
-    let state = { sessionId: null, step: 0, total: 0, wait: 10, adUrl: '' };
-    const selectView = document.getElementById('select-view');
-    const stepView = document.getElementById('step-view');
-    const resultView = document.getElementById('result-view');
-    const adBtn = document.getElementById('ad-btn');
-    const verifyBtn = document.getElementById('verify-btn');
-    const claimBtn = document.getElementById('claim-btn');
-    const errMsg = document.getElementById('err-msg');
+    let token = localStorage.getItem('kg_token');
+    let currentUser = null;
+    let currentProject = null;
+    let cachedKeys = [];
+    let countdownTimer = null;
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Hata oluştu');
+      return data;
+    }
+
+    async function boot() {
+      if (!token) return showAuth();
+      try {
+        const data = await api('/api/auth');
+        currentUser = data.user;
+        document.getElementById('user-label').textContent = `Giriş yapıldı: @${currentUser.username}`;
+        document.getElementById('auth-view').style.display = 'none';
+        document.getElementById('app-view').style.display = 'block';
+        showProjects();
+      } catch {
+        logout();
+      }
+    }
+
+    function showAuth() {
+      document.getElementById('auth-view').style.display = 'block';
+      document.getElementById('app-view').style.display = 'none';
+    }
+
+    async function submitAuth(action) {
+      const err = document.getElementById('auth-err');
+      err.textContent = '';
+      try {
+        const data = await api('/api/auth', {
+          method: 'POST',
+          body: JSON.stringify({
+            action,
+            username: document.getElementById('auth-user').value,
+            password: document.getElementById('auth-pass').value
+          })
+        });
+        token = data.token;
+        localStorage.setItem('kg_token', token);
+        boot();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('kg_token');
+      token = null;
+      clearInterval(countdownTimer);
+      showAuth();
+    }
+
+    async function showProjects() {
+      clearInterval(countdownTimer);
+      currentProject = null;
+      document.getElementById('projects-view').style.display = 'block';
+      document.getElementById('project-detail').style.display = 'none';
+      document.getElementById('back-btn').style.display = 'none';
+
+      const data = await api('/api/projects');
+      const grid = document.getElementById('projects-grid');
+      grid.innerHTML = '';
+
+      if (!data.projects.length) {
+        grid.innerHTML = '<p class="sub">Henüz projen yok. Yukarıdan ilk projeni aç.</p>';
+        return;
+      }
+
+      data.projects.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card proj-card';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${p.name}</strong>
+            <span class="pill pill-ok">${p.role.toUpperCase()}</span>
+          </div>
+          <p class="sub" style="margin-top:6px;">/p/${p.slug}</p>
+        `;
+        div.onclick = () => openProject(p);
+        grid.appendChild(div);
+      });
+    }
+
+    async function createProject() {
+      const err = document.getElementById('proj-err');
+      err.textContent = '';
+      try {
+        await api('/api/projects', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('new-proj-name').value,
+            slug: document.getElementById('new-proj-slug').value
+          })
+        });
+        document.getElementById('new-proj-name').value = '';
+        document.getElementById('new-proj-slug').value = '';
+        showProjects();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
+
+    function openProject(p) {
+      currentProject = p;
+      document.getElementById('projects-view').style.display = 'none';
+      document.getElementById('project-detail').style.display = 'block';
+      document.getElementById('back-btn').style.display = 'inline-block';
+
+      const claimUrl = `${location.origin}/p/${p.slug}`;
+      document.getElementById('detail-name').textContent = p.name;
+      const linkEl = document.getElementById('detail-link');
+      linkEl.href = claimUrl;
+      linkEl.textContent = claimUrl;
+
+      renderLuauCode(p);
+      loadKeys();
+      loadTiers();
+      loadMembers();
+
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(renderKeysTable, 1000);
+    }
+
+    function copyClaimLink() {
+      navigator.clipboard.writeText(`${location.origin}/p/${currentProject.slug}`);
+      alert('Anahtar alma linki kopyalandı.');
+    }
+
+    function switchTab(name, btn) {
+      ['keys', 'tiers', 'members', 'luau'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === name ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    async function loadKeys() {
+      const data = await api(`/api/keys?project_id=${currentProject.id}`);
+      cachedKeys = data.keys;
+      renderKeysTable();
+    }
+
+    function formatRemaining(ms) {
+      if (ms <= 0) return 'Süresi Doldu';
+      const s = Math.floor(ms / 1000);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return `${h}s ${m}dk ${sec}sn`;
+    }
+
+    function renderKeysTable() {
+      const tbody = document.getElementById('keys-tbody');
+      const now = Date.now();
+      let active = 0, revoked = 0;
+
+      tbody.innerHTML = '';
+      cachedKeys.forEach(k => {
+        const expMs = new Date(k.expires_at).getTime() - now;
+        const isExpired = expMs <= 0;
+        if (k.revoked) revoked++;
+        else if (!isExpired) active++;
+
+        const badge = k.revoked
+          ? '<span class="pill pill-bad">İptal</span>'
+          : isExpired
+            ? '<span class="pill pill-exp">Bitti</span>'
+            : '<span class="pill pill-ok">Aktif</span>';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono">${k.key_code}</td>
+          <td>${k.tier_name}${k.note ? `<div class="sub">${k.note}</div>` : ''}</td>
+          <td class="mono" style="font-size:11px;">${k.hwid ? k.hwid.slice(0, 14) + '...' : '-'}</td>
+          <td class="mono">${k.revoked ? '-' : formatRemaining(expMs)}</td>
+          <td>${badge}</td>
+          <td>
+            <div class="actions">
+              ${k.revoked
+                ? `<button class="btn-sm" onclick="keyAction('${k.key_code}', 'unrevoke')">Geri Al</button>`
+                : `<button class="btn-danger" onclick="keyAction('${k.key_code}', 'revoke')">Çıkar</button>`}
+              <button class="btn-ghost btn-sm" onclick="keyAction('${k.key_code}', 'reset_hwid')">HWID Sıfırla</button>
+              <button class="btn-ghost btn-sm" onclick="keyAction('${k.key_code}', 'extend', 24)">+24s</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('st-active').textContent = active;
+      document.getElementById('st-revoked').textContent = revoked;
+      document.getElementById('st-total').textContent = cachedKeys.length;
+    }
+
+    async function createManualKey() {
+      await api('/api/keys', {
+        method: 'POST',
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          duration_hours: document.getElementById('man-hours').value,
+          note: document.getElementById('man-note').value
+        })
+      });
+      document.getElementById('man-note').value = '';
+      loadKeys();
+    }
+
+    async function keyAction(key_code, action, hours) {
+      await api('/api/keys', {
+        method: 'PATCH',
+        body: JSON.stringify({ project_id: currentProject.id, key_code, action, hours })
+      });
+      loadKeys();
+    }
 
     async function loadTiers() {
-      const res = await fetch('/api/config');
-      const data = await res.json();
-      selectView.innerHTML = '';
+      const data = await api(`/api/tiers?project_id=${currentProject.id}`);
+      const box = document.getElementById('tiers-list');
+      box.innerHTML = '';
       data.tiers.forEach(t => {
-        const el = document.createElement('div');
-        el.className = 'tier';
-        el.innerHTML = `
-          <div>
-            <div class="tier-title">${t.label}</div>
-            <div class="tier-meta">${t.duration_hours} saat geçerli</div>
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${t.name}</strong>
+            <button class="btn-danger" onclick="deleteTier('${t.id}')">Sil</button>
           </div>
-          <span class="badge">${t.required_ads} Reklam</span>
+          <div class="row-3">
+            <div><label>Süre (Saat)</label><input id="td-${t.id}" type="number" value="${t.duration_hours}" /></div>
+            <div><label>Reklam Sayısı</label><input id="ta-${t.id}" type="number" value="${t.required_ads}" /></div>
+            <div><label>Bekleme (Sn)</label><input id="tw-${t.id}" type="number" value="${t.ad_wait_seconds}" /></div>
+          </div>
+          <label>Reklam Linki</label>
+          <input id="tu-${t.id}" value="${t.ad_url}" />
+          <button class="btn-sm" style="margin-top:10px;" onclick="saveTier('${t.id}', '${t.name}')">Güncelle</button>
         `;
-        el.onclick = () => startSession(t.id);
-        selectView.appendChild(el);
+        box.appendChild(div);
       });
     }
 
-    async function startSession(tierId) {
-      const res = await fetch('/api/session', {
+    async function addTier() {
+      await api('/api/tiers', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier_id: tierId })
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          name: document.getElementById('t-name').value,
+          duration_hours: document.getElementById('t-dur').value,
+          required_ads: document.getElementById('t-ads').value,
+          ad_wait_seconds: document.getElementById('t-wait').value,
+          ad_url: document.getElementById('t-url').value
+        })
       });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error);
-
-      state = {
-        sessionId: data.session_id,
-        step: data.current_step,
-        total: data.required_steps,
-        wait: data.ad_wait_seconds,
-        adUrl: data.ad_url
-      };
-
-      selectView.style.display = 'none';
-      stepView.classList.add('active');
-      updateUI();
+      loadTiers();
     }
 
-    function updateUI() {
-      errMsg.textContent = '';
-      document.getElementById('step-title').textContent = `Adım ${state.step} / ${state.total}`;
-      document.getElementById('progress-fill').style.width = `${(state.step / state.total) * 100}%`;
-
-      if (state.step >= state.total) {
-        adBtn.style.display = 'none';
-        verifyBtn.style.display = 'none';
-        claimBtn.style.display = 'block';
-        document.getElementById('step-status').textContent = 'Tamamlandı';
-      } else {
-        adBtn.style.display = 'block';
-        adBtn.disabled = false;
-        verifyBtn.style.display = 'none';
-        claimBtn.style.display = 'none';
-        document.getElementById('step-status').textContent = 'Reklam bekleniyor';
-      }
-    }
-
-    adBtn.onclick = async () => {
-      errMsg.textContent = '';
-      adBtn.disabled = true;
-      const res = await fetch('/api/session', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: state.sessionId, action: 'start_ad' })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errMsg.textContent = data.error;
-        adBtn.disabled = false;
-        return;
-      }
-
-      window.open(data.ad_url, '_blank');
-      let left = data.wait_seconds;
-      verifyBtn.style.display = 'block';
-      verifyBtn.disabled = true;
-      verifyBtn.textContent = `Bekleniyor (${left}s)`;
-
-      const timer = setInterval(() => {
-        left--;
-        if (left <= 0) {
-          clearInterval(timer);
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = 'Adımı Doğrula';
-        } else {
-          verifyBtn.textContent = `Bekleniyor (${left}s)`;
-        }
-      }, 1000);
-    };
-
-    verifyBtn.onclick = async () => {
-      verifyBtn.disabled = true;
-      const res = await fetch('/api/session', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: state.sessionId, action: 'complete_ad' })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errMsg.textContent = data.error;
-        verifyBtn.disabled = false;
-        return;
-      }
-      state.step = data.current_step;
-      updateUI();
-    };
-
-    claimBtn.onclick = async () => {
-      claimBtn.disabled = true;
-      const res = await fetch('/api/claim', {
+    async function saveTier(id, name) {
+      await api('/api/tiers', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: state.sessionId })
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          id,
+          name,
+          duration_hours: document.getElementById(`td-${id}`).value,
+          required_ads: document.getElementById(`ta-${id}`).value,
+          ad_wait_seconds: document.getElementById(`tw-${id}`).value,
+          ad_url: document.getElementById(`tu-${id}`).value
+        })
       });
-      const data = await res.json();
-      if (!res.ok) {
-        errMsg.textContent = data.error;
-        claimBtn.disabled = false;
+      alert('Paket güncellendi.');
+    }
+
+    async function deleteTier(tier_id) {
+      await api('/api/tiers', {
+        method: 'DELETE',
+        body: JSON.stringify({ project_id: currentProject.id, tier_id })
+      });
+      loadTiers();
+    }
+
+    async function loadMembers() {
+      const data = await api(`/api/members?project_id=${currentProject.id}`);
+      const box = document.getElementById('members-list');
+      box.innerHTML = '';
+      if (!data.members.length) {
+        box.innerHTML = '<p class="sub">Henüz ekibe kimse eklenmedi.</p>';
         return;
       }
+      data.members.forEach(m => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);';
+        row.innerHTML = `
+          <div><strong>@${m.users.username}</strong> <span class="pill pill-ok">${m.role}</span></div>
+          <button class="btn-danger" onclick="removeMember('${m.id}')">Çıkar</button>
+        `;
+        box.appendChild(row);
+      });
+    }
 
-      stepView.classList.remove('active');
-      resultView.classList.add('active');
-      document.getElementById('key-output').textContent = data.key;
-      document.getElementById('exp-info').textContent =
-        `Bitiş: ${new Date(data.expires_at).toLocaleString('tr-TR')}`;
+    async function addMember() {
+      const err = document.getElementById('m-err');
+      err.textContent = '';
+      try {
+        await api('/api/members', {
+          method: 'POST',
+          body: JSON.stringify({
+            project_id: currentProject.id,
+            username: document.getElementById('m-user').value,
+            role: document.getElementById('m-role').value
+          })
+        });
+        document.getElementById('m-user').value = '';
+        loadMembers();
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
 
-      document.getElementById('copy-btn').onclick = () => {
-        navigator.clipboard.writeText(data.key);
-        document.getElementById('copy-btn').textContent = 'Kopyalandı';
-      };
-    };
+    async function removeMember(member_id) {
+      await api('/api/members', {
+        method: 'DELETE',
+        body: JSON.stringify({ project_id: currentProject.id, member_id })
+      });
+      loadMembers();
+    }
 
-    loadTiers();
+    function renderLuauCode(p) {
+      const code = `-- KeyGate Luau Doğrulama Sistemi (${p.name})
+local HttpService = game:GetService("HttpService")
+local RbxAnalytics = game:GetService("RbxAnalyticsService")
+
+local PROJECT_SLUG = "${p.slug}"
+local VERIFY_URL = "${location.origin}/api/verify"
+local USER_KEY = "BURAYA-KULLANICI-ANAHTARI" -- veya GUI TextBox'tan al
+
+local function verifyKey(key)
+    local hwid = RbxAnalytics:GetClientId()
+    local url = VERIFY_URL .. "?project=" .. PROJECT_SLUG .. "&key=" .. HttpService:UrlEncode(key) .. "&hwid=" .. HttpService:UrlEncode(hwid)
+
+    local ok, raw = pcall(function()
+        return game:HttpGet(url)
+    end)
+
+    if not ok then
+        warn("[KeyGate] Bağlantı hatası:", raw)
+        return false, "Sunucuya ulaşılamadı"
+    end
+
+    local data = HttpService:JSONDecode(raw)
+    if data.valid then
+        print("[KeyGate] Erişim onaylandı! Kalan süre (sn):", data.remaining_seconds)
+        return true, data
+    else
+        warn("[KeyGate] Erişim reddedildi:", data.reason)
+        return false, data.reason
+    end
+end
+
+local success, result = verifyKey(USER_KEY)
+if not success then
+    game.Players.LocalPlayer:Kick("KeyGate: " .. tostring(result))
+    return
+end
+
+-- Scriptinin ana kodu buradan sonra çalışır
+print("Hoş geldin! Script başlatılıyor...")`;
+      document.getElementById('luau-code').textContent = code;
+    }
+
+    function copyLuau() {
+      navigator.clipboard.writeText(document.getElementById('luau-code').textContent);
+      alert('Luau kodu kopyalandı.');
+    }
+
+    boot();
   </script>
 </body>
 </html>
